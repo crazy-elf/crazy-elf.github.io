@@ -32,7 +32,7 @@ a { color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-.page { position: relative; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.page { position: relative; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; overflow: hidden; }
 .page > main { flex: 1; position: relative; z-index: 1; }
 
 /* ---------- header ---------- */
@@ -47,7 +47,7 @@ a { color: inherit; }
   text-transform: uppercase; text-decoration: none; letter-spacing: 0;
   color: var(--cream); transition: color .2s;
 }
-.nav a:hover { color: var(--hover); }
+@media (hover: hover) { .nav a:hover { color: var(--hover); } }
 .nav a:active { color: var(--pressed); }
 .nav a[aria-current="page"], .nav a[aria-current="page"]:hover { color: var(--copper); }
 .nav a[aria-current="page"]:active { color: var(--pressed); }
@@ -64,8 +64,10 @@ a { color: inherit; }
 .social { display: flex; align-items: center; gap: 17px; }
 .social a { display: block; width: 20px; height: 20px; }
 .social img { width: 20px; height: 20px; }
-.social a.behance img { width: 26px; height: 26px; margin: -3px; }
-.social a:hover { opacity: .75; }
+.social a.behance img { width: 26px; height: 26px; max-width: none; margin: -3px; }
+.social a { position: relative; }
+.social a::after { content: ""; position: absolute; inset: -10px; } /* ~40px tap area */
+@media (hover: hover) { .social a:hover { opacity: .75; } }
 
 /* ---------- decorative brush strokes ---------- */
 .brush { position: absolute; left: 0; width: 100%; max-width: none; height: auto; pointer-events: none; user-select: none; z-index: 0; }
@@ -98,7 +100,7 @@ a { color: inherit; }
 .link + .link { margin-top: 18px; }
 .links { display: flex; flex-direction: column; align-items: flex-start; }
 .link.normal-case { text-transform: none; letter-spacing: .02em; }
-.link:hover { color: var(--hover); }
+@media (hover: hover) { .link:hover { color: var(--hover); } }
 .link:active { color: var(--pressed); border-bottom-color: var(--pressed); }
 .link:focus-visible, .contacts a:focus-visible, .button:focus-visible, .social a:focus-visible { outline: 1px solid var(--copper); outline-offset: 4px; }
 .num { font: 400 150px/1 var(--serif); color: var(--copper); margin: 0; }
@@ -108,7 +110,8 @@ a { color: inherit; }
 /* =========================================================
    HOME
    ========================================================= */
-.home main { min-height: calc(100vh - 78px - 53px); min-height: max(560px, calc(100vh - 131px)); }
+.home .page { min-height: max(100vh, calc(1024 / 1440 * 100vw)); min-height: max(100svh, calc(1024 / 1440 * 100vw)); }
+.home main { min-height: 420px; }
 .home .brush.b1 { top: calc(100 / 1440 * 100vw); width: calc(1278 / 1440 * 100%); }
 .home .brush.b2 { top: calc(119 / 1440 * 100vw); width: calc(1336 / 1440 * 100%); }
 .home .tagline {
@@ -134,7 +137,7 @@ a { color: inherit; }
 .about-grid .body { font-size: 17px; color: rgb(225 219 202 / .75); max-width: 600px; margin-top: 20px; }
 .about-grid .body:first-of-type { margin-top: 28px; }
 .portrait { margin-top: 47px; }
-.about main { padding-bottom: calc(260 * 100vw / 1440); }
+.about main { padding-bottom: max(140px, 30vw); } 
 
 /* =========================================================
    PROJECTS
@@ -222,16 +225,16 @@ a { color: inherit; }
   background: var(--copper); color: var(--bg); text-decoration: none;
   font: 500 14px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
 }
-.button:hover { background: var(--hover); }
+@media (hover: hover) { .button:hover { background: var(--hover); } }
 .button:active { background: var(--pressed); color: var(--cream); }
 .contacts { list-style: none; margin: 40px 0 0; padding: 0; }
 .contacts li { display: flex; align-items: center; gap: 24px; margin-bottom: 30px; }
 .contacts li.loc { margin-top: 44px; opacity: .55; }
 .contacts img { width: 24px; height: 24px; flex: none; }
 .contacts a, .contacts span { font-size: 20px; line-height: 1.2; text-decoration: none; color: var(--cream); }
-.contacts a:hover { color: var(--hover); }
+@media (hover: hover) { .contacts a:hover { color: var(--hover); } }
 .contacts a:active { color: var(--pressed); }
-.contact main { padding-bottom: calc(330 * 100vw / 1440); }
+.contact main { padding-bottom: max(140px, 30vw); }
 
 /* =========================================================
    SMALLER SCREENS
@@ -261,4 +264,25 @@ a { color: inherit; }
   .stats { flex-direction: column; gap: 16px; }
   .stats div { width: auto; }
   .contacts a, .contacts span { font-size: 17px; word-break: break-word; }
+
+  /* larger tap area for nav links */
+  .nav a { padding: 12px 0; }
+
+  /* headings: Aboreto is wide, keep long words inside the screen */
+  .display { font-size: clamp(40px, 13vw, 56px); }
+  .about-grid h1 { font-size: clamp(40px, 12vw, 48px); }
+  .title, .p01 .title { font-size: clamp(26px, 8vw, 34px); }
+  .pair .title, .p05 .title { font-size: clamp(24px, 7vw, 30px); }
+  .p06 .head .title { font-size: clamp(24px, 7vw, 34px); }
+  .num { font-size: 72px; }
+  .big-metric { font-size: clamp(80px, 26vw, 110px); }
+
+  /* tighter vertical rhythm */
+  .projects-hero, .contact-grid { padding-top: 40px; }
+  .about-grid { padding-top: 32px; }
+  .project, .projects .project.p06 { margin-top: 72px; }
+}
+@media (max-width: 360px) {
+  .nav { gap: 14px; }
+  .nav a { font-size: 13px; }
 }
