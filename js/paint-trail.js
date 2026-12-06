@@ -16,11 +16,13 @@
   var MIN_LENGTH = 160;  // px; a shorter trail shows only the dense part of the stroke
   var TAIL_FADE = 0.25;  // share of the trail that fades in from the tail
 
-  // Geometry of the stroke in stamp.png (152x189), measured from its pixels:
+  // Geometry of the stroke in stamp.png, measured from its pixels at a reference width of 152px:
   // centre, direction of the stroke and its extent along (u) and across (v) that direction.
   // u grows from the dense end (top left) to the dry end (bottom right).
+  // The numbers are rescaled to the real image width, so a 2x or 3x export of the same drawing works as is.
   var STAMP = {
     src: "assets/figma/stamp.png",
+    refWidth: 152,
     cx: 64.61, cy: 80.61, angle: 52.06 * Math.PI / 180,
     umin: -95, umax: 130, vmin: -16.5, vmax: 15
   };
@@ -36,17 +38,20 @@
   var tex = null, texL = 0, texW = 0;
   var img = new Image();
   img.onload = function () {
+    var k = img.naturalWidth / STAMP.refWidth;
+    var cx = STAMP.cx * k, cy = STAMP.cy * k;
+    var umin = STAMP.umin * k, umax = STAMP.umax * k, vmin = STAMP.vmin * k, vmax = STAMP.vmax * k;
     var ux = Math.cos(STAMP.angle), uy = Math.sin(STAMP.angle);
-    texL = Math.ceil(STAMP.umax - STAMP.umin);
-    texW = Math.ceil(STAMP.vmax - STAMP.vmin);
+    texL = Math.ceil(umax - umin);
+    texW = Math.ceil(vmax - vmin);
     tex = document.createElement("canvas");
     tex.width = texL;
     tex.height = texW;
     // Rotate the image so the stroke axis becomes horizontal (x = umax - u, y = vmax - v).
     tex.getContext("2d").setTransform(
       -ux, uy, -uy, -ux,
-      STAMP.umax + STAMP.cx * ux + STAMP.cy * uy,
-      STAMP.vmax - STAMP.cx * uy + STAMP.cy * ux
+      umax + cx * ux + cy * uy,
+      vmax - cx * uy + cy * ux
     );
     tex.getContext("2d").drawImage(img, 0, 0);
   };
