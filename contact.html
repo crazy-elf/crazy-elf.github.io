@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Aboreto&family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/figma/site-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/figma/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/figma/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/paint-trail.js" defer></script>
 </head>
@@ -30,7 +33,7 @@
       <div>
         <h1 class="display">Let's<br>talk</h1>
         <p class="lead">Have a question or a project in mind? Book a call or reach out directly.</p>
-        <a class="button" id="book-a-call" href="book.html">Book a call</a>
+        <a class="button" id="book-a-call" href="book.html" aria-haspopup="dialog">Book a call</a>
       </div>
       <ul class="contacts">
         <li><img src="assets/figma/icon-phone.svg" alt=""><a href="tel:+995555327960">+995 555 327 960</a></li>
@@ -51,5 +54,31 @@
     </div>
   </footer>
 </div>
+
+<dialog class="booking-dialog" id="booking-dialog" aria-labelledby="booking-dialog-title">
+  <div class="booking-dialog-bar">
+    <p class="label" id="booking-dialog-title">Book a call</p>
+    <button type="button" class="booking-dialog-close" aria-label="Close">&times;</button>
+  </div>
+  <iframe title="Book a call with Maria Seturidze" data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0BbhQVQqfTqyXCg9adWGsTnEQRtBA7fIdFEsoKf7KE3mM8wGENUptL67SPg-vnTFrkUQmi6BjC?gv=true"></iframe>
+</dialog>
+<script>
+  // Opens the booking calendar in a modal window. Without JS or <dialog> support the button opens book.html.
+  (function () {
+    var button = document.getElementById("book-a-call");
+    var dialog = document.getElementById("booking-dialog");
+    if (!button || !dialog || typeof dialog.showModal !== "function") return;
+    var frame = dialog.querySelector("iframe");
+
+    button.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (!frame.src) frame.src = frame.dataset.src; // load the calendar only when it is needed
+      dialog.showModal();
+    });
+    dialog.querySelector(".booking-dialog-close").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) dialog.close(); }); // click on the backdrop
+    dialog.addEventListener("close", function () { button.focus(); });
+  })();
+</script>
 </body>
 </html>

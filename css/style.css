@@ -244,12 +244,30 @@ a { color: inherit; }
 .booking-frame iframe { display: block; width: 100%; height: 760px; border: 0; }
 .booking .muted a { color: var(--cream); }
 
+/* booking calendar in a modal window (contact page) */
+.booking-dialog {
+  width: min(760px, 92vw); height: min(720px, 88vh); max-width: none; max-height: none;
+  padding: 0; border: 1px solid rgb(209 157 111 / .5); background: var(--bg); color: var(--cream);
+}
+.booking-dialog[open] { display: flex; flex-direction: column; }
+.booking-dialog::backdrop { background: rgb(12 8 6 / .78); backdrop-filter: blur(2px); }
+.booking-dialog-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 20px; }
+.booking-dialog-close {
+  width: 40px; height: 40px; padding: 0; border: 0; background: none;
+  font: 300 30px/1 var(--sans); color: var(--cream); transition: color .2s;
+}
+@media (hover: hover) { .booking-dialog-close:hover { color: var(--hover); } }
+.booking-dialog-close:active { color: var(--pressed); }
+.booking-dialog-close:focus-visible { outline: 1px solid var(--copper); outline-offset: 2px; }
+.booking-dialog iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+html:has(.booking-dialog[open]) { overflow: hidden; }
+
 /* =========================================================
    PAINTBRUSH CURSOR (mouse / trackpad only)
    ========================================================= */
 @media (hover: hover) and (pointer: fine) {
-  html, body { cursor: url("../assets/cursor/brush.svg") 1 31, auto; }
-  a, button, [role="button"], summary, label { cursor: url("../assets/cursor/brush.svg") 1 31, pointer; }
+  html, body { cursor: url("../assets/cursor/brush.svg") 13 13, auto; }
+  a, button, [role="button"], summary, label { cursor: url("../assets/cursor/brush.svg") 13 13, pointer; }
 }
 
 /* =========================================================
@@ -298,6 +316,7 @@ a { color: inherit; }
   .projects-hero, .contact-grid, .booking { padding-top: 40px; }
   .booking-frame { margin-top: 28px; }
   .booking-frame iframe { height: 1000px; }
+  .booking-dialog { width: 100vw; height: 100vh; height: 100dvh; margin: 0; border: 0; }
   .about-grid { padding-top: 32px; }
   .project, .projects .project.p06 { margin-top: 72px; }
 }
