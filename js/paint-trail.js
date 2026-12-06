@@ -1,6 +1,6 @@
-/* Painterly brush trail that follows the mouse. Vanilla JS, no dependencies.
-   A wide stroke made of separate "bristles": red on one edge, copper on the other,
-   with a ragged dry-brush tail, in the colours of the brush strokes on the site.
+/* Paint trail that follows the mouse. Vanilla JS, no dependencies.
+   The trail is the painted stroke from assets/figma/stamp.png, bent along the mouse path:
+   the dense end of the stroke sits at the cursor, the dry ragged end trails behind.
    Disabled on touch / coarse pointers and with prefers-reduced-motion. */
 (function () {
   "use strict";
@@ -10,12 +10,20 @@
 
   var LIFE = 700;        // ms a point stays alive
   var MAX_POINTS = 40;
-  var WIDTH = 32;        // px, full stroke width at the cursor
-  var MIN_STEP = 3;      // px between stored points
-  var BRISTLES = 20;
+  var WIDTH = 32;        // px, stroke width on screen
+  var MIN_STEP = 3;      // px between stored mouse points
+  var SAMPLE = 3;        // px between samples of the smoothed path
+  var MIN_LENGTH = 160;  // px; a shorter trail shows only the dense part of the stroke
+  var TAIL_FADE = 0.25;  // share of the trail that fades in from the tail
 
-  // Site palette, from the red edge to the copper edge of the stroke.
-  var PALETTE = [[85, 0, 0], [187, 0, 0], [178, 26, 26], [122, 64, 28], [166, 115, 82], [209, 157, 111]];
+  // Geometry of the stroke in stamp.png (152x189), measured from its pixels:
+  // centre, direction of the stroke and its extent along (u) and across (v) that direction.
+  // u grows from the dense end (top left) to the dry end (bottom right).
+  var STAMP = {
+    src: "assets/figma/stamp.png",
+    cx: 64.61, cy: 80.61, angle: 52.06 * Math.PI / 180,
+    umin: -95, umax: 130, vmin: -16.5, vmax: 15
+  };
 
   var canvas = document.createElement("canvas");
   canvas.className = "paint-trail";
@@ -24,41 +32,47 @@
   document.body.appendChild(canvas);
   var ctx = canvas.getContext("2d");
 
-  // Bristles are generated once, so the stroke keeps the same character while it is drawn.
-  var bristles = [];
-  for (var b = 0; b < BRISTLES; b++) {
-    var pos = (b + Math.random() * 0.8) / BRISTLES;              // 0 = red edge, 1 = copper edge
-    var ci = Math.min(PALETTE.length - 1, Math.max(0, Math.round(pos * (PALETTE.length - 1) + (Math.random() - 0.5) * 1.6)));
-    bristles.push({
-      offset: pos * 2 - 1,
-      width: 1 + Math.random() * 2.4,
-      alpha: 0.3 + Math.random() * 0.5,
-      start: 0.08 + Math.random() * 0.6,                              // where the bristle starts along the trail: ragged tail
-      dry: 0.8 + Math.random() * 0.2,                            // closer to 1 = fewer gaps
-      phase: Math.random() * 10,
-      rgb: PALETTE[ci]
-    });
-  }
+  // The stroke, straightened into a horizontal strip: dry end at x = 0, dense end at x = texL.
+  var tex = null, texL = 0, texW = 0;
+  var img = new Image();
+  img.onload = function () {
+    var ux = Math.cos(STAMP.angle), uy = Math.sin(STAMP.angle);
+    texL = Math.ceil(STAMP.umax - STAMP.umin);
+    texW = Math.ceil(STAMP.vmax - STAMP.vmin);
+    tex = document.createElement("canvas");
+    tex.width = texL;
+    tex.height = texW;
+    // Rotate the image so the stroke axis becomes horizontal (x = umax - u, y = vmax - v).
+    tex.getContext("2d").setTransform(
+      -ux, uy, -uy, -ux,
+      STAMP.umax + STAMP.cx * ux + STAMP.cy * uy,
+      STAMP.vmax - STAMP.cx * uy + STAMP.cy * ux
+    );
+    tex.getContext("2d").drawImage(img, 0, 0);
+  };
+  img.src = STAMP.src;
 
   var points = [];
   var running = false;
-  var vw = 0, vh = 0;
+  var vw = 0, vh = 0, dpr = 1;
 
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     vw = window.innerWidth;
     vh = window.innerHeight;
     canvas.width = Math.round(vw * dpr);
     canvas.height = Math.round(vh * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
     if (running) draw(performance.now());
+  }
+
+  function clear() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
   function clearTrail() {
     points.length = 0;
-    ctx.clearRect(0, 0, vw, vh);
+    clear();
   }
 
   function onMove(e) {
@@ -69,7 +83,7 @@
       last.t = now;
       return;
     }
-    points.push({ x: e.clientX, y: e.clientY, t: now, seed: Math.random() * 6.28 });
+    points.push({ x: e.clientX, y: e.clientY, t: now });
     if (points.length > MAX_POINTS) points.shift();
     if (!running) {
       running = true;
@@ -77,67 +91,72 @@
     }
   }
 
-  // Path through the midpoints of a polyline, using the points as quadratic control points.
-  function smoothPath(list) {
-    ctx.moveTo(list[0].x, list[0].y);
-    for (var i = 1; i < list.length - 1; i++) {
-      ctx.quadraticCurveTo(list[i].x, list[i].y, (list[i].x + list[i + 1].x) / 2, (list[i].y + list[i + 1].y) / 2);
+  // Smooth curve through the mouse points (quadratic curves through midpoints),
+  // sampled every SAMPLE px so the stroke bends without visible corners.
+  function samplePath() {
+    var out = [{ x: points[0].x, y: points[0].y }];
+    var n = points.length;
+    var from = points[0];
+    function add(x0, y0, cx, cy, x1, y1) {
+      var len = Math.hypot(cx - x0, cy - y0) + Math.hypot(x1 - cx, y1 - cy);
+      var steps = Math.max(1, Math.ceil(len / SAMPLE));
+      for (var s = 1; s <= steps; s++) {
+        var t = s / steps, m = 1 - t;
+        out.push({ x: m * m * x0 + 2 * m * t * cx + t * t * x1, y: m * m * y0 + 2 * m * t * cy + t * t * y1 });
+      }
     }
-    var end = list[list.length - 1];
-    ctx.lineTo(end.x, end.y);
+    for (var i = 1; i < n - 1; i++) {
+      var mx = (points[i].x + points[i + 1].x) / 2, my = (points[i].y + points[i + 1].y) / 2;
+      add(from.x, from.y, points[i].x, points[i].y, mx, my);
+      from = { x: mx, y: my };
+    }
+    var end = points[n - 1];
+    add(from.x, from.y, (from.x + end.x) / 2, (from.y + end.y) / 2, end.x, end.y);
+    return out;
   }
 
   function draw(now) {
-    ctx.clearRect(0, 0, vw, vh);
+    clear();
     var n = points.length;
-    if (n < 2) return;
+    if (n < 2 || !tex) return;
 
     var fade = Math.max(0, 1 - (now - points[n - 1].t) / LIFE);
     if (fade <= 0) return;
 
-    // Normal and half-width at every point. The stroke keeps its width near the cursor
-    // and narrows towards the tail as points age.
-    var nx = [], ny = [], half = [];
-    for (var i = 0; i < n; i++) {
-      var a = points[Math.max(0, i - 1)], c = points[Math.min(n - 1, i + 1)];
-      var dx = c.x - a.x, dy = c.y - a.y;
-      var len = Math.sqrt(dx * dx + dy * dy) || 1;
-      nx.push(-dy / len);
-      ny.push(dx / len);
-      var along = i / (n - 1);
-      var life = Math.max(0, 1 - (now - points[i].t) / LIFE);
-      half.push((WIDTH / 2) * (0.45 + 0.55 * Math.sqrt(along)) * (0.6 + 0.4 * life));
+    var path = samplePath();
+    var dist = [0];
+    for (var i = 1; i < path.length; i++) {
+      dist.push(dist[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y));
     }
+    var total = dist[dist.length - 1];
+    if (total < 1) return;
 
-    for (var k = 0; k < bristles.length; k++) {
-      var br = bristles[k];
-      var from = Math.floor(br.start * (n - 1));
-      if (n - from < 2) continue;
-      ctx.beginPath();
-      var line = [];
-      for (var j = from; j < n; j++) {
-        // Dry brush: a bristle skips some points, which leaves gaps in the paint.
-        // The gaps are tied to each point's seed, so they stay put while the trail fades.
-        if (j < n - 2 && Math.sin(points[j].seed * 3.1 + br.phase) > br.dry) {
-          if (line.length > 1) smoothPath(line);
-          line = [];
-          continue;
-        }
-        // Small per-point wobble keeps the edges uneven, like a real brush.
-        var o = br.offset + Math.sin(points[j].seed + br.phase) * 0.07;
-        line.push({ x: points[j].x + nx[j] * o * half[j], y: points[j].y + ny[j] * o * half[j] });
-      }
-      if (line.length > 1) smoothPath(line);
-      ctx.lineWidth = br.width;
-      ctx.strokeStyle = "rgba(" + br.rgb[0] + "," + br.rgb[1] + "," + br.rgb[2] + "," + (br.alpha * fade) + ")";
-      ctx.stroke();
+    // Texture pixels per screen pixel. The dense end of the stroke is always at the cursor;
+    // a short trail uses only that part, a long one stretches the whole stroke.
+    var span = Math.max(total, MIN_LENGTH);
+    var texStart = texL * (1 - total / span);
+
+    for (var k = 0; k < path.length - 1; k++) {
+      var a = path[k], b = path[k + 1];
+      var seg = dist[k + 1] - dist[k];
+      if (seg <= 0) continue;
+      var along = dist[k] / total;
+      ctx.globalAlpha = fade * Math.min(1, along / TAIL_FADE);
+      if (ctx.globalAlpha <= 0.01) continue;
+      var c = (b.x - a.x) / seg, s = (b.y - a.y) / seg;
+      ctx.setTransform(dpr * c, dpr * s, -dpr * s, dpr * c, dpr * a.x, dpr * a.y);
+      var sx = texStart + (texL - texStart) * along;
+      var sw = Math.max(0.5, (texL - texStart) * seg / total);
+      // +0.6px overlap hides hairline seams between neighbouring slices on curves.
+      ctx.drawImage(tex, sx, 0, Math.min(sw, texL - sx), texW, 0, -WIDTH / 2, seg + 0.6, WIDTH);
     }
+    ctx.globalAlpha = 1;
   }
 
   function frame(now) {
     while (points.length && now - points[0].t > LIFE) points.shift();
     if (!points.length) {
-      ctx.clearRect(0, 0, vw, vh);
+      clear();
       running = false;
       return;
     }
