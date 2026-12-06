@@ -47,7 +47,7 @@ a { color: inherit; }
   text-transform: uppercase; text-decoration: none; letter-spacing: 0;
   color: var(--cream); transition: color .2s;
 }
-@media (hover: hover) { .nav a:hover { color: var(--hover); } }
+@media (hover: hover) { .nav a:hover { color: var(--copper-dark); } }
 .nav a:active { color: var(--pressed); }
 .nav a[aria-current="page"], .nav a[aria-current="page"]:hover { color: var(--copper); }
 .nav a[aria-current="page"]:active { color: var(--pressed); }
@@ -67,7 +67,8 @@ a { color: inherit; }
 .social a.behance img { width: 26px; height: 26px; max-width: none; margin: -3px; }
 .social a { position: relative; }
 .social a::after { content: ""; position: absolute; inset: -10px; } /* ~40px tap area */
-@media (hover: hover) { .social a:hover { opacity: .75; } }
+@media (hover: hover) { .social a:hover img { filter: brightness(.76); } } /* copper -> about --copper-dark */
+.social a:active img { filter: brightness(0) saturate(100%) invert(9%) sepia(93%) saturate(7470%) hue-rotate(3deg) brightness(64%) contrast(117%); } /* -> about --pressed red */
 
 /* ---------- decorative brush strokes ---------- */
 .brush { position: absolute; left: 0; width: 100%; max-width: none; height: auto; pointer-events: none; user-select: none; z-index: 0; }
@@ -100,7 +101,7 @@ a { color: inherit; }
 .link + .link { margin-top: 18px; }
 .links { display: flex; flex-direction: column; align-items: flex-start; }
 .link.normal-case { text-transform: none; letter-spacing: .02em; }
-@media (hover: hover) { .link:hover { color: var(--hover); } }
+@media (hover: hover) { .link:hover { color: var(--copper-dark); border-bottom-color: var(--copper-dark); } }
 .link:active { color: var(--pressed); border-bottom-color: var(--pressed); }
 .link:focus-visible, .contacts a:focus-visible, .button:focus-visible, .social a:focus-visible { outline: 1px solid var(--copper); outline-offset: 4px; }
 .num { font: 400 150px/1 var(--serif); color: var(--copper); margin: 0; }
@@ -225,14 +226,14 @@ a { color: inherit; }
   background: var(--copper); color: var(--bg); text-decoration: none;
   font: 500 14px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
 }
-@media (hover: hover) { .button:hover { background: var(--hover); } }
+@media (hover: hover) { .button:hover { background: var(--copper-dark); } }
 .button:active { background: var(--pressed); color: var(--cream); }
 .contacts { list-style: none; margin: 40px 0 0; padding: 0; }
 .contacts li { display: flex; align-items: center; gap: 24px; margin-bottom: 30px; }
 .contacts li.loc { margin-top: 44px; opacity: .55; }
 .contacts img { width: 24px; height: 24px; flex: none; }
 .contacts a, .contacts span { font-size: 20px; line-height: 1.2; text-decoration: none; color: var(--cream); }
-@media (hover: hover) { .contacts a:hover { color: var(--hover); } }
+@media (hover: hover) { .contacts a:hover { color: var(--copper-dark); } }
 .contacts a:active { color: var(--pressed); }
 .contact main, .book main { padding-bottom: max(160px, 34vw); }
 
@@ -256,7 +257,7 @@ a { color: inherit; }
   width: 40px; height: 40px; padding: 0; border: 0; background: none;
   font: 300 30px/1 var(--sans); color: var(--cream); transition: color .2s;
 }
-@media (hover: hover) { .booking-dialog-close:hover { color: var(--hover); } }
+@media (hover: hover) { .booking-dialog-close:hover { color: var(--copper-dark); } }
 .booking-dialog-close:active { color: var(--pressed); }
 .booking-dialog-close:focus-visible { outline: 1px solid var(--copper); outline-offset: 2px; }
 .booking-dialog iframe { flex: 1; width: 100%; border: 0; background: #fff; }
@@ -268,6 +269,58 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
 @media (hover: hover) and (pointer: fine) {
   html, body { cursor: url("../assets/cursor/brush.svg") 13 13, auto; }
   a, button, [role="button"], summary, label { cursor: url("../assets/cursor/brush.svg") 13 13, pointer; }
+}
+
+/* =========================================================
+   DESKTOP: Home, About and Contact fit the screen without scrolling.
+   The Figma layout is 1440x1024; --u is one Figma pixel, scaled so that
+   the whole composition fits both the width and the height of the window.
+   ========================================================= */
+@media (min-width: 1001px) {
+  :root { --u: min(calc(100vw / 1440), calc(100svh / 1024)); }
+
+  /* exactly one screen tall; on a very low window the page grows instead of cutting content off */
+  .home .page, .about .page, .contact .page { min-height: 100vh; min-height: 100svh; }
+  .home main, .about main, .contact main { min-height: 0; padding-bottom: 0; }
+
+  /* bottom brush band: keeps its proportions and sits partly behind the footer.
+     On windows lower than 850px the text keeps a readable minimum size and takes relatively
+     more room, so the band goes a little deeper to stay clear of it. */
+  .about .brush-bottom, .contact .brush-bottom {
+    width: calc(1440 * var(--u));
+    bottom: calc(-40 * var(--u) - max(0px, (850px - 100svh) * .45));
+  }
+
+  /* home */
+  .home .brush.b1 { top: calc(100 * var(--u)); width: calc(1278 * var(--u)); }
+  .home .brush.b2 { top: calc(119 * var(--u)); width: calc(1336 * var(--u)); }
+  .home .tagline { margin-top: calc(34 * var(--u)); font-size: max(26px, calc(48 * var(--u))); }
+  .home .name { bottom: calc(26 * var(--u)); font-size: max(36px, calc(64 * var(--u))); }
+
+  /* about */
+  /* text columns grow on big screens together with the text, so lines wrap like in the layout */
+  .about-grid { grid-template-columns: minmax(0, max(640px, calc(640 * var(--u)))) calc(439 * var(--u)); padding-top: calc(40 * var(--u)); }
+  .about-grid .lead { max-width: max(640px, calc(640 * var(--u))); }
+  .about-grid .body { max-width: max(600px, calc(600 * var(--u))); }
+  .about-grid h1 { font-size: max(56px, calc(104 * var(--u))); margin-top: calc(32 * var(--u)); }
+  .about-grid .lead { font-size: max(18px, calc(22 * var(--u))); margin-top: calc(24 * var(--u)); }
+  .about-grid .body { font-size: max(15px, calc(17 * var(--u))); margin-top: calc(16 * var(--u)); }
+  .about-grid .body:first-of-type { margin-top: calc(24 * var(--u)); }
+  .portrait { width: 100%; margin-top: calc(40 * var(--u)); }
+
+  /* contact */
+  .contact-grid {
+    grid-template-columns: minmax(0, max(560px, calc(560 * var(--u)))) minmax(0, max(528px, calc(528 * var(--u))));
+    padding-top: calc(72 * var(--u));
+  }
+  .contact .lead { max-width: max(520px, calc(520 * var(--u))); }
+  .contact .display { font-size: max(64px, calc(132 * var(--u))); }
+  .contact .lead { font-size: max(18px, calc(22 * var(--u))); margin-top: calc(28 * var(--u)); }
+  .contact .button { margin-top: calc(32 * var(--u)); }
+  .contacts { margin-top: calc(40 * var(--u)); }
+  .contacts li { margin-bottom: calc(30 * var(--u)); }
+  .contacts li.loc { margin-top: calc(44 * var(--u)); }
+  .contacts a, .contacts span { font-size: max(17px, calc(20 * var(--u))); }
 }
 
 /* =========================================================
