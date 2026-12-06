@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selected work · Maria Seturidze</title>
+  <meta name="description" content="Selected projects by Maria Seturidze: integration support automation, payment reconciliation, data validation, system integration and a face recognition prototype.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aboreto&family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="projects">
+<div class="page">
+  <img class="brush brush-bottom" src="assets/figma/brush-band.svg" alt="" aria-hidden="true">
+
+  <header class="site-header">
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <img class="corner-mark" src="assets/figma/corner-mark.svg" alt="" aria-hidden="true">
+  </header>
+
+  <main>
+    <section class="projects-hero">
+      <h1 class="display">Selected<br>work</h1>
+      <p class="lead">A collection of things I've built, improved and helped bring to life.</p>
+    </section>
+
+    <!-- 01 -->
+    <article class="project p01" id="integration-support-automation">
+      <img class="brush" style="top:-10.8vw" src="assets/figma/brush-band.svg" alt="" aria-hidden="true">
+      <p class="num">01</p>
+      <div class="text">
+        <p class="label">AI and automation</p>
+        <h2 class="title">Integration<br>Support<br>Automation</h2>
+        <p class="body">Browser tools and AI workflows that make integration support work easier: they help investigate technical errors, improve ticket quality and bring relevant context into support workflows. Agent workflows are read-only by default, and any write action needs human approval.</p>
+        <div class="role"><p class="label label-sm">My role</p><p>Designed and built three JavaScript userscripts and three Claude workflows.</p></div>
+        <p class="tech">JavaScript, Tampermonkey, Jira REST API,<br>Confluence API, Claude</p>
+        <a class="link" href="https://github.com/crazy-elf/support-automation" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+      <div class="media">
+        <div class="media-grid">
+          <div class="shot wide"><img src="assets/img/support-assist.jpg" alt="Support Assist panel in a demo ticket, sample data" loading="lazy"></div>
+          <div class="shot half"><img src="assets/img/ticket-qa.jpg" alt="Ticket QA panel, sample data" loading="lazy"></div>
+          <div class="shot half"><img src="assets/img/error-code-assistant.jpg" alt="Error-code assistant panel, sample data" loading="lazy"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="project p02" id="payment-reconciliation">
+      <img class="brush" style="top:-21.9vw" src="assets/figma/brush-band.svg" alt="" aria-hidden="true">
+      <p class="num">02</p>
+      <div class="media">
+        <div class="media-grid">
+          <div class="shot wide"><img src="assets/img/n8n-workflow.jpg" alt="n8n workflow of the reconciliation prototype" loading="lazy"></div>
+          <div class="shot half"><img src="assets/img/n8n-execution-results.jpg" alt="Execution results with flagged payments" loading="lazy"></div>
+          <div class="shot half"><img src="assets/img/n8n-completed-report.jpg" alt="Completed reconciliation report" loading="lazy"></div>
+        </div>
+      </div>
+      <div class="text">
+        <p class="label">Workflow automation, prototype</p>
+        <h2 class="title">Payment<br>Reconciliation<br>Monitor</h2>
+        <p class="body">An n8n workflow prototype that compares Moodle and payment-provider records by payment ID, identifies discrepancies, detects duplicate records and flags payments that remain pending for too long.</p>
+        <p class="muted">Executed in n8n with fictional test data and mock data sources. Not connected to a live Moodle instance or payment provider.</p>
+        <div class="role"><p class="label label-sm">My role</p><p>Designed and implemented the reconciliation logic, workflow structure, validation rules and error-handling scenarios.</p></div>
+        <p class="tech">n8n, JavaScript</p>
+        <a class="link" href="https://github.com/crazy-elf/moodle-payment-reconciliation-n8n" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </article>
+
+    <!-- 03, 04, 05 -->
+    <section class="project" aria-label="Integration, data quality and process work">
+      <img class="brush" style="top:3.75vw;opacity:.38" src="assets/figma/brush-band.svg" alt="" aria-hidden="true">
+      <div class="pair">
+        <article id="hotel-data-validation">
+          <p class="label">03&nbsp;&nbsp;API integrations, data quality</p>
+          <h2 class="title">Hotel Data Validation</h2>
+          <p class="big-metric">79%</p>
+          <p class="metric-caption">Approximate year-over-year reduction in mismatch-related losses. A team result.</p>
+          <p class="body">A team initiative to reduce booking mismatches across supplier integrations. Large coordinate changes are flagged after each content update, and a rate is dropped when the hotel data returned at booking does not match static content.</p>
+          <div class="role"><p class="label label-sm">My role</p><p>Participated in the initial initiative, managed supplier communication and rollout, monitored results, performed final testing and prepared the final SQL analysis and documentation.</p></div>
+          <p class="tech">SQL, API integrations, data validation</p>
+        </article>
+
+        <article id="jira-email-integration">
+          <p class="label">04&nbsp;&nbsp;System integration</p>
+          <h2 class="title">Jira and Email Integration</h2>
+          <div class="flow" role="img" aria-label="Partner email creates a Jira request automatically; the team replies with a public comment, which goes back to the partner as email, and partner answers return to the same ticket.">
+            <div class="flow-row">
+              <div class="node"><b>Partner</b><span>Sends an email</span></div>
+              <svg class="arrow" viewBox="0 0 30 12" aria-hidden="true"><path d="M3 6H26M21 1.5L26 6L21 10.5" fill="none" stroke="#d19d6f" stroke-width="1.5"/></svg>
+              <div class="node hl"><b>Jira request</b><span>Created automatically</span></div>
+              <svg class="arrow" viewBox="0 0 30 12" aria-hidden="true"><path d="M3 6H26M21 1.5L26 6L21 10.5" fill="none" stroke="#d19d6f" stroke-width="1.5"/></svg>
+              <div class="node"><b>Team reply</b><span>Public comment in Jira</span></div>
+            </div>
+            <svg class="flow-return" viewBox="0 0 600 38" preserveAspectRatio="none" aria-hidden="true"><path d="M510 0V30H90V3" fill="none" stroke="#d19d6f" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>
+            <p class="flow-note">Reply goes out as email. Partner answers land in the same ticket.</p>
+          </div>
+          <div class="stats">
+            <div><p class="stat-n">300+</p><p class="stat-l">External partners</p></div>
+            <div><p class="stat-n">100</p><p class="stat-l">End-to-end test scenarios</p></div>
+          </div>
+          <p class="body">Emails from external partners to a dedicated support address create Jira requests automatically, and replies stay in the same ticket. Partners keep using email, while the team works with the full history in Jira.</p>
+          <div class="role"><p class="label label-sm">My role</p><p>Led the technical rollout from pilot to 300+ external partners: coordinated implementation and partner communication, prepared and executed end-to-end test scenarios, supported rollout and monitoring.</p></div>
+          <p class="tech">Jira, email integration, API workflows, testing</p>
+        </article>
+      </div>
+
+      <article class="p05" id="educational-process-automation" style="margin-top:140px">
+        <div>
+          <p class="label">05&nbsp;&nbsp;Process automation</p>
+          <h2 class="title">Educational Process<br>Automation</h2>
+          <p class="body">Student applications used to arrive as document photos and forms that staff reviewed and retyped by hand. The new flow lets applicants enter structured data themselves, and staff only verify it.</p>
+          <div class="role"><p class="label label-sm">My role</p><p>Analyzed the existing workflow, identified opportunities for automation and prepared the technical specification for structured self-service data submission. The development team implemented the solution.</p></div>
+          <p class="tech">Process analysis, requirements engineering, Moodle</p>
+        </div>
+        <div class="process" role="img" aria-label="Before: document photos and forms, manual review, manual retyping, application processed. After: applicant enters structured data, verification, application processed. About five times faster.">
+          <p class="row-label">Before: manual</p>
+          <div class="steps">
+            <div class="step">Document photos and forms</div>
+            <svg class="step-arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M4 6H23M19 2L23 6L19 10" fill="none" stroke="#e1dbca" stroke-opacity=".45" stroke-width="1.5"/></svg>
+            <div class="step">Manual review</div>
+            <svg class="step-arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M4 6H23M19 2L23 6L19 10" fill="none" stroke="#e1dbca" stroke-opacity=".45" stroke-width="1.5"/></svg>
+            <div class="step">Manual retyping of data</div>
+            <svg class="step-arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M4 6H23M19 2L23 6L19 10" fill="none" stroke="#e1dbca" stroke-opacity=".45" stroke-width="1.5"/></svg>
+            <div class="step">Application processed</div>
+          </div>
+          <p class="row-label hl">After: structured self-service</p>
+          <div class="steps after">
+            <div class="step">Applicant enters structured data</div>
+            <svg class="step-arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M4 6H23M19 2L23 6L19 10" fill="none" stroke="#d19d6f" stroke-width="1.5"/></svg>
+            <div class="step">Verification</div>
+            <svg class="step-arrow" viewBox="0 0 28 12" aria-hidden="true"><path d="M4 6H23M19 2L23 6L19 10" fill="none" stroke="#d19d6f" stroke-width="1.5"/></svg>
+            <div class="step">Application processed</div>
+          </div>
+          <div class="result"><p class="stat-n">5x</p><p class="stat-l">Approximate reduction<br>in processing time</p></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 06 -->
+    <article class="project p06" id="face-recognition-access-control">
+      <img class="brush" style="top:-18.1vw" src="assets/figma/brush-band.svg" alt="" aria-hidden="true">
+      <div class="head">
+        <p class="num">06</p>
+        <p class="label">Bachelor's thesis, ITMO University, 2023</p>
+        <h2 class="title">Face Recognition<br>Access Control System</h2>
+      </div>
+      <div class="p06-grid">
+        <div>
+          <p class="body">Designed and built a face recognition-based access control system as my Bachelor's thesis: a working physical prototype that combines computer vision, embedded software, electronics and mechanical engineering. The camera recognizes a registered user, an LED shows the result, and the servo opens the door.</p>
+          <div class="role"><p class="label label-sm">My role</p><p>System architecture and hardware selection, face recognition and Python implementation, electronics and servo integration, mechanical design and 3D printing, system modelling and experimental testing.</p></div>
+          <p class="tech">Python, OpenCV, Raspberry Pi, GPIO,<br>MATLAB/Simulink, SOLIDWORKS</p>
+          <div class="links">
+            <a class="link normal-case" href="https://github.com/crazy-elf/face-recognition-access-control/blob/main/docs/Maria_Seturidze_Access_Control_Engineering_Portfolio.pdf" target="_blank" rel="noopener">View Bachelor's Thesis Presentation</a>
+            <a class="link" href="https://github.com/crazy-elf/face-recognition-access-control" target="_blank" rel="noopener">View on GitHub</a>
+          </div>
+        </div>
+        <div class="media-col">
+          <div class="media-grid">
+            <div class="shot wide"><video src="assets/video/thesis-demo.mp4" poster="assets/img/thesis-demo-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demo: the system recognizes the user, the LED turns green and the door opens"></video></div>
+            <div class="shot half"><img src="assets/img/thesis-prototype.jpg" alt="Assembled prototype with Raspberry Pi and wiring" loading="lazy"></div>
+            <div class="shot half"><img src="assets/img/thesis-door-cad.jpg" alt="Door model in SOLIDWORKS" loading="lazy"></div>
+          </div>
+          <div class="metrics">
+            <div><p class="stat-n">2 sec</p><p class="stat-l">From face to door opening</p></div>
+            <div><p class="stat-n">0.3 sec</p><p class="stat-l">Modelled transient response</p></div>
+            <div><p class="stat-n">5/5</p><p class="stat-l">Thesis grade</p></div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <small>© 2026</small>
+    <div class="social">
+      <a href="https://www.linkedin.com/in/mariaseturidze" target="_blank" rel="noopener" aria-label="LinkedIn"><img src="assets/figma/footer-linkedin.svg" alt=""></a>
+      <a href="https://github.com/crazy-elf" target="_blank" rel="noopener" aria-label="GitHub"><img src="assets/figma/footer-github.svg" alt=""></a>
+      <a class="behance" href="https://www.behance.net/mariaseturidze" target="_blank" rel="noopener" aria-label="Behance"><img src="assets/figma/footer-behance.svg" alt=""></a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
