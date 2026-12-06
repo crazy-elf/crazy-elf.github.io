@@ -114,6 +114,8 @@ a { color: inherit; }
    ========================================================= */
 .home .page { min-height: max(100vh, calc(1024 / 1440 * 100vw)); min-height: max(100svh, calc(1024 / 1440 * 100vw)); }
 .home main { min-height: 420px; }
+/* the brushes live inside main, but on larger screens they are placed from the top of the page, behind the header */
+.home .home-art { position: absolute; left: 0; right: 0; top: -78px; height: 0; }
 .home .brush.b1 { top: calc(100 / 1440 * 100vw); width: calc(1278 / 1440 * 100%); }
 .home .brush.b2 { top: calc(119 / 1440 * 100vw); width: calc(1336 / 1440 * 100%); }
 .home .tagline {
@@ -372,8 +374,32 @@ html:has(.booking-dialog[open]) { overflow: hidden; }
   .home .tagline { margin-top: 48px; }
 }
 @media (max-width: 600px) {
-  .home .brush.b1 { width: 230%; left: -70%; top: 150px; }
-  .home .brush.b2 { width: 240%; left: -75%; top: 170px; }
+  /* HOME on phones: the tagline sits on top, the brushes fill everything below it down to the
+     bottom edge of the screen, stretched to that box: the left end of the strokes stays at the left edge,
+     the lower end runs out at the bottom. The name lies over the strokes. */
+  .home .page { min-height: 100vh; min-height: 100svh; }
+  .home main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(calc(.724 * 60vw), 1fr) auto; min-height: 0; }
+  .home .tagline { margin-top: 28px; }
+  .home .home-art {
+    position: relative; top: auto; height: auto;
+    grid-column: 1; grid-row: 2 / 4; margin: 20px 0 -53px; /* down through the footer (53px) to the bottom of the screen */
+  }
+  .home .brush.b1, .home .brush.b2 { left: 0; object-fit: fill; }
+  /* the two pictures keep their relative placement from the layout: the red one starts 2% lower and is 4.5% wider */
+  .home .brush.b1 { top: 0; width: 100%; height: 100%; }
+  .home .brush.b2 { top: 2%; width: 104.5%; height: 98%; }
+  /* a brush stroke in the page colour under the tagline and the name keeps them readable over the strokes;
+     the picture only gives the shape (mask), the colour comes from --bg */
+  .home .tagline::before, .home .name::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    background: var(--bg); opacity: .78;
+    -webkit-mask: url("../assets/figma/text-brush-v2.svg") center / 100% 100% no-repeat;
+    mask: url("../assets/figma/text-brush-v2.svg") center / 100% 100% no-repeat;
+  }
+  .home .tagline::before { inset: -18px -24px -18px -36px; transform: scaleX(-1); } /* mirrored: the ragged end goes left, away from the right-aligned text */
+  .home .name::before { inset: -16px auto -14px -24px; width: calc(100% + 80px); }
+  .home .name { z-index: 2; width: max-content; max-width: 100%; }
+  .home .name { position: relative; left: 0; bottom: auto; grid-column: 1; grid-row: 3; margin: 0 0 8px; padding-left: clamp(20px, 3.1vw, 45px); font-size: clamp(26px, 9.4vw, 38px); }
   .site-header { justify-content: flex-start; }
   .nav { gap: 18px; }
   .flow-row { grid-template-columns: 1fr; row-gap: 8px; }
