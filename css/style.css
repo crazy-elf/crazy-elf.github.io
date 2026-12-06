@@ -207,7 +207,7 @@ a { color: inherit; }
 .p06 .media-grid .wide { aspect-ratio: 700 / 394; }
 .p06 .media-grid .half { aspect-ratio: 342 / 300; }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
-.metrics .stat-n { font-size: 44px; }
+.metrics .stat-n { font-size: clamp(28px, 3vw, 44px); white-space: nowrap; }
 
 .projects main { padding-bottom: calc(400 * 100vw / 1440); }
 .projects .project.p06 { margin-top: clamp(80px, 10vw, 160px); }
@@ -234,7 +234,23 @@ a { color: inherit; }
 .contacts a, .contacts span { font-size: 20px; line-height: 1.2; text-decoration: none; color: var(--cream); }
 @media (hover: hover) { .contacts a:hover { color: var(--hover); } }
 .contacts a:active { color: var(--pressed); }
-.contact main { padding-bottom: max(140px, 30vw); }
+.contact main, .book main { padding-bottom: max(160px, 34vw); }
+
+/* =========================================================
+   BOOK A CALL
+   ========================================================= */
+.booking { position: relative; z-index: 2; padding: 90px var(--pad) 0; }
+.booking-frame { margin-top: 40px; max-width: 960px; border: 1px solid rgb(225 219 202 / .14); background: #fff; }
+.booking-frame iframe { display: block; width: 100%; height: 760px; border: 0; }
+.booking .muted a { color: var(--cream); }
+
+/* =========================================================
+   PAINTBRUSH CURSOR (mouse / trackpad only)
+   ========================================================= */
+@media (hover: hover) and (pointer: fine) {
+  html, body { cursor: url("../assets/cursor/brush.svg") 1 31, auto; }
+  a, button, [role="button"], summary, label { cursor: url("../assets/cursor/brush.svg") 1 31, pointer; }
+}
 
 /* =========================================================
    SMALLER SCREENS
@@ -259,6 +275,7 @@ a { color: inherit; }
   .flow-row { grid-template-columns: 1fr; row-gap: 8px; }
   .flow-row .arrow, .flow-return { display: none; }
   .steps { flex-direction: column; gap: 8px; }
+  .step { min-height: 0; }
   .step-arrow { display: none; }
   .metrics { grid-template-columns: 1fr 1fr; }
   .stats { flex-direction: column; gap: 16px; }
@@ -278,7 +295,9 @@ a { color: inherit; }
   .big-metric { font-size: clamp(80px, 26vw, 110px); }
 
   /* tighter vertical rhythm */
-  .projects-hero, .contact-grid { padding-top: 40px; }
+  .projects-hero, .contact-grid, .booking { padding-top: 40px; }
+  .booking-frame { margin-top: 28px; }
+  .booking-frame iframe { height: 1000px; }
   .about-grid { padding-top: 32px; }
   .project, .projects .project.p06 { margin-top: 72px; }
 }
